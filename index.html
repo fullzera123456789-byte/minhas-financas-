@@ -156,6 +156,12 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb
 const n0=new Date();
 let F={ano:n0.getFullYear(),mes:n0.getMonth()+1,g:''},view='dash',sub=null,sure=null,editing=null,menu=false;
 const lastSub={}; // lembra a última sub-aba aberta de cada aba
+// Tela aberta fica salva numa chave própria ('contas-ui'), nunca dentro de S
+const UI='contas-ui';
+try{const u=JSON.parse(localStorage.getItem(UI)||'null');
+  if(u&&NAV.some(g=>g[1].some(i=>i[0]===u.view))){view=u.view;sub=SUBS[view]?(SUBS[view].some(x=>x[0]===u.sub)?u.sub:SUBS[view][0][0]):null;if(sub)lastSub[view]=sub}
+}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(UI,JSON.stringify({view,sub}))}catch(e){}};
 
 const sm=(k,ym)=>S[k].filter(e=>e.date.slice(0,7)===ym).reduce((s,e)=>s+amt(k,e),0);
 function agg(ym){
@@ -339,6 +345,7 @@ function renderView(){
     <select data-sel="mes" aria-label="Mês">${MF.map((m,k)=>`<option value="${k+1}"${F.mes===k+1?' selected':''}>${m}</option>`).join('')}</select>
     <select data-sel="ano" aria-label="Ano">${ys.map(y=>`<option${F.ano===y?' selected':''}>${y}</option>`).join('')}</select>
     <button data-step="1" aria-label="Próximo mês">›</button></div></header>`;
+  saveUI();
   const p=sub||view;
   const body=p==='dash'?dash():p==='gastar'?gastar():p==='guardei'?guardei():p==='lb'?lembrar():lista(p);
   document.getElementById('view').innerHTML=top+(SUBS[view]?tabs(SUBS[view],sub,it[1]):'')+body;
